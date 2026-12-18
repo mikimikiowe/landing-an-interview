@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marquee Loft: The Interview Quest</title>
+  <title>Landing an Interview: Exploring the Marquee Loft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
@@ -94,8 +94,8 @@
 
   <section class="screen" id="title" aria-label="Title screen">
     <div class="screen-inner">
-      <h1>MARQUEE<br>LOFT</h1>
-      <p class="subtitle">— THE INTERVIEW QUEST —</p>
+      <h1>LANDING AN<br>INTERVIEW</h1>
+      <p class="subtitle">— EXPLORING THE MARQUEE LOFT —</p>
       <div class="hero-player" aria-hidden="true">
         <span class="tag">P1</span>
         <span class="face">:)</span>
@@ -120,10 +120,11 @@
   </section>
 
   <dialog class="clear" id="clear" aria-modal="true" aria-labelledby="d-kicker d-name">
+    <div class="photo" id="d-photo"></div>
+    <div class="clear-side">
     <div class="clear-scroll" id="d-scroll">
       <p class="kicker" id="d-kicker" tabindex="-1"></p>
       <h2 id="d-name"></h2>
-      <div class="photo" id="d-photo"></div>
       <p class="quote" id="d-quote"></p>
       <h3>ITEMS COLLECTED</h3>
       <ul class="items" id="d-items"></ul>
@@ -131,6 +132,7 @@
     <div class="actions">
       <button type="button" class="btn" id="d-map">◀ MAP</button>
       <button type="button" class="btn primary" id="d-continue">CONTINUE ▶</button>
+    </div>
     </div>
   </dialog>
 

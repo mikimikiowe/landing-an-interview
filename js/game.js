@@ -90,6 +90,12 @@
 
   const paths = WALKS.map(makePath);
 
+  // Reaching the diamond counts as arriving, even though she then parks beside it.
+  const ARRIVE_AT = paths.map((path, i) => {
+    const [x, y] = SEGMENTS[i][SEGMENTS[i].length - 1];
+    return closest(path, x, y) - ARRIVE_RADIUS;
+  });
+
   /* ---------- DOM ---------- */
   const $ = (sel) => document.querySelector(sel);
   const overlay = $("#overlay");
@@ -155,7 +161,8 @@
     num.style.setProperty("--c", st.color);
     btn.appendChild(document.createElement("span"));
     btn.addEventListener("click", () => {
-      if (state.atStation && state.stage === i) openDialog(i);
+      if (state.cleared.has(i + 1) || (state.atStation && state.stage === i)) openDialog(i);
+      else if (state.stage === i) moveTo(paths[i].length);   // jumps her there, which opens the card
       else {
         btn.classList.remove("shake");
         void btn.offsetWidth;
@@ -214,10 +221,10 @@
       const cleared = state.cleared.has(i + 1);
       const current = !cleared && i === state.stage;
       btn.classList.toggle("cleared", cleared);
-      btn.classList.toggle("ready", current && state.atStation);
+      btn.classList.toggle("target", current);
       btn.setAttribute("aria-label",
         `Stage ${i + 1}, ${STATIONS[i].name}, ${cleared ? "cleared" : current ? "current" : "locked"}`);
-      num.textContent = cleared ? "✓" : String(i + 1);
+      num.textContent = cleared ? "" : String(i + 1);
       num.classList.toggle("cleared", cleared);
     });
   }
@@ -273,13 +280,14 @@
     if (state.atStation || state.done) return;
     const path = paths[state.stage];
     state.s = Math.min(path.length, Math.max(0, s));
-    const arrived = path.length - state.s <= ARRIVE_RADIUS;
+    const arrived = state.s >= ARRIVE_AT[state.stage];
     if (arrived) state.s = path.length;
     eatUpTo(state.stage, state.s);
     if (arrived) {
       state.atStation = true;
       walking = null;
-      if (drag) { drag = null; player.classList.remove("dragging"); }
+      // A drag stays open until she is let go; endDrag then opens the card.
+      if (drag) player.classList.remove("dragging");
       renderStations();
       announce(`Arrived at stage ${state.stage + 1}. Score ${state.score}. Open the diamond to enter.`);
     }
@@ -288,6 +296,8 @@
     if (arrived && document.activeElement === player) {
       stationEls[state.stage].btn.focus({ preventScroll: true });
     }
+    // Walked there on her own (click or keys): open the card straight away.
+    if (arrived && !drag) openDialog(state.stage);
   }
 
   /* ---------- Walking ---------- */
@@ -329,7 +339,7 @@
   });
 
   player.addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag || e.pointerId !== drag.id || state.atStation) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
     drag.moved = true;
     suppressClick = true;
@@ -348,16 +358,37 @@
     drag = null;
     player.classList.remove("dragging");
   };
-  player.addEventListener("pointerup", endDrag);
+  player.addEventListener("pointerup", (e) => {
+    const arrived = drag && e.pointerId === drag.id && state.atStation;
+    endDrag();
+    // Wait a tick so the release can't also click something inside the card.
+    if (arrived) setTimeout(() => { if (!dialog.open) openDialog(state.stage); });
+  });
   player.addEventListener("pointercancel", endDrag);
 
   player.addEventListener("click", (e) => {
     if (suppressClick && e.detail !== 0) { suppressClick = false; return; }
-    walk();
+    if (state.atStation && !state.done) openDialog(state.stage);
+    else walk();
   });
 
   /* ---------- Stage clear dialog ---------- */
+  let shown = 0;   // station the card is showing
+
+  // Sound from the event, only while a card is open.
+  const ambience = new Audio();
+  ambience.loop = true;
+  ambience.preload = "auto";
+  function playAmbience(src) {
+    if (!src) return;
+    ambience.src = src;
+    ambience.currentTime = 0;
+    ambience.play().catch(() => {});   // blocked until the visitor has interacted
+  }
+  dialog.addEventListener("close", () => ambience.pause());
+
   function openDialog(i) {
+    shown = i;
     const st = STATIONS[i];
     dialog.style.setProperty("--c", st.color);
     $("#d-kicker").textContent = `STAGE 0${st.id} CLEAR!`;
@@ -366,9 +397,11 @@
 
     const frame = $("#d-photo");
     frame.textContent = "";
+    // The card is sized from the photo's shape, so it is never cropped.
+    dialog.style.setProperty("--ar", 4 / 3);
     const img = new Image();
+    img.onload = () => dialog.style.setProperty("--ar", img.naturalWidth / img.naturalHeight);
     img.alt = st.photoAlt || st.name;
-    img.style.objectPosition = st.photoPosition || "50% 50%";
     img.onerror = () => {
       const box = document.createElement("span");
       box.textContent = st.placeholder || "[ INSERT PHOTO ]";
@@ -390,6 +423,7 @@
 
     $("#d-continue").textContent = i === STATIONS.length - 1 ? "FINISH ▶" : "CONTINUE ▶";
     dialog.showModal();
+    playAmbience(st.audio);
     dialog.scrollTop = 0;
     $("#d-scroll").scrollTop = 0;
     $("#d-kicker").focus();
@@ -399,7 +433,9 @@
 
   $("#d-continue").addEventListener("click", () => {
     const st = STATIONS[state.stage];
-    if (!dialog.open || state.cleared.has(st.id)) return;
+    if (!dialog.open) return;
+    // Revisiting a cleared stage: just close, nothing to score again.
+    if (state.cleared.has(shown + 1)) { dialog.close(); return; }
     state.cleared.add(st.id);
     for (const it of st.items) {
       state.score += it.pts;

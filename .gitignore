@@ -1,0 +1,4 @@
+# Original phone videos: too big, and the site only uses the extracted audio in assets/audio
+*.mov
+*.MOV
+.DS_Store
