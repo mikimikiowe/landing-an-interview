@@ -257,10 +257,23 @@ body:not([data-screen="game"]) .map > svg { opacity: 0.18; }
 .hero-player .face { border-width: 6px; font-size: 42px; }
 .hero-player .tag, .hero-player .who { font-size: 11px; }
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
   padding: 16px 22px;
   font-size: 12px;
   border: 3px solid var(--ink);
 }
+/* Drawn arrows: the font has no triangle glyph, so the fallback sat too low. */
+.arr {
+  flex: none;
+  width: 0.7em;
+  height: 0.8em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.arr.left { clip-path: polygon(100% 0, 0 50%, 100% 100%); }
 .btn.primary { background: var(--yellow); border-color: var(--yellow); color: var(--bg); }
 #start { font-size: clamp(13px, 1.4vw, 18px); padding: 18px 26px; animation: blink 1.2s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0.25; } }

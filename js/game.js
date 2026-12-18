@@ -421,7 +421,7 @@
         <span class="pts">+${it.pts}</span>
       </li>`).join("");
 
-    $("#d-continue").textContent = i === STATIONS.length - 1 ? "FINISH ▶" : "CONTINUE ▶";
+    $("#d-continue").innerHTML = `${i === STATIONS.length - 1 ? "FINISH" : "CONTINUE"}<i class="arr" aria-hidden="true"></i>`;
     dialog.showModal();
     playAmbience(st.audio);
     dialog.scrollTop = 0;
