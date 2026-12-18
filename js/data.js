@@ -33,8 +33,8 @@ const STATIONS = [
 
   { id: 4, name: "PIZZA TABLE", label: "GRAB A SLICE", color: "#FF9F1C",
     audio: "assets/audio/stage4.m4a",   // sound only, plays while the card is open
-    photo: "assets/photos/04-pizza.jpg",   // add this file when you have it
-    photoAlt: "Pizza, chips and drinks on the back table",
+    photo: "assets/photos/04-pizza.jpg",
+    photoAlt: "Two slices of cheese pizza on a paper plate",
     placeholder: "[ INSERT PIZZA PHOTO ]",
     quote: "Back wall: fresh pizza, chips and drinks. Grabbed a plate before heading to a table.",
     items: [ { sense: "SMELL", text: "fresh pizza from across the room", rating: 5, pts: 500 },
