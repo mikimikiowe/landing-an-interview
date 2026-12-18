@@ -111,6 +111,11 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   color: var(--muted);
 }
 .controls .key { color: var(--yellow); }
+.controls > span { display: inline-flex; align-items: center; gap: 0.9em; }
+/* Drawn symbols, so they sit level with the pixel font. */
+.sym { flex: none; display: inline-block; background: currentColor; }
+.sym.diamond { width: 0.9em; height: 0.9em; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.sym.dot { width: 0.6em; height: 0.6em; }
 
 /* ---------- Map overlay ---------- */
 .overlay {
@@ -129,14 +134,13 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 }
 .pellet.eaten { background: var(--pellet-dim); }
 
-.st-num, .st-label {
+.st-num {
   font-size: max(8px, calc(12 * var(--u)));
   white-space: nowrap;
   pointer-events: none;
 }
 .st-num { color: var(--ink); }
 .st-num.cleared { color: var(--c); font-size: max(11px, calc(18 * var(--u))); }
-.st-label { color: rgb(244 244 247 / 0.7); }
 
 .diamond {
   width: max(44px, calc(58 * var(--u)));
@@ -211,6 +215,9 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   font-size: max(8px, calc(12 * var(--u)));
   white-space: nowrap;
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
 }
 .overlay > .bubble { transform: translate(-50%, -100%); }
 

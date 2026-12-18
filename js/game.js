@@ -31,11 +31,6 @@
     [[1159, 460], [1218, 460], [1218, 720], [978, 720], [978, 660], [919, 660]],
   ];
 
-  const LABELS = SEGMENTS.map((seg, i) => ({
-    x: seg[seg.length - 1][0],
-    y: DIAMONDS[i][1] + 53,
-  }));
-
   /* ---------- Icons ---------- */
   const ICON_PATHS = {
     SEE: '<path d="M2 10C4 6 7 4.500 10 4.500S16 6 18 10C16 14 13 15.500 10 15.500S4 14 2 10Z"/><circle cx="10" cy="10" r="2.500"/>',
@@ -118,12 +113,6 @@
   };
 
   /* ---------- Pellets ---------- */
-  function underLabel(x, y, i) {
-    const l = LABELS[i];
-    const half = STATIONS[i].label.length * 6 + 6;
-    return Math.abs(x - l.x) < half && Math.abs(y - l.y) < 14;
-  }
-
   const pellets = SEGMENTS.map((points, segIndex) => {
     const spec = makePath(points);
     const found = [];
@@ -135,7 +124,6 @@
         const [x, y] = pointAt(spec, s);
         if (found.some((p) => Math.hypot(p.x - x, p.y - y) < 12)) continue;
         if (DIAMONDS.some(([dx, dy]) => Math.hypot(dx - x, dy - y) < 32)) continue;
-        if (STATIONS.some((_, i) => underLabel(x, y, i))) continue;
         found.push({ x, y });
       }
     });
@@ -148,13 +136,9 @@
   });
 
   /* ---------- Stations ---------- */
-  const labelEls = [];
   const stationEls = STATIONS.map((st, i) => {
     const [x, y] = DIAMONDS[i];
     const num = place(make("span", "st-num"), x - 34, y - 26);
-    const label = place(make("span", "st-label"), LABELS[i].x, LABELS[i].y);
-    label.textContent = st.label;
-    labelEls.push(label);
     const btn = place(make("button", "diamond"), x, y);
     btn.type = "button";
     btn.style.setProperty("--c", st.color);
@@ -233,9 +217,9 @@
     const [x, y] = position();
     place(player, x, y);
 
-    bubble.textContent = state.atStation
-      ? "CLICK THE ◆ TO ENTER"
-      : `DRAG ME TO STAGE ${state.stage + 1} ▶`;
+    bubble.innerHTML = state.atStation
+      ? 'CLICK THE<i class="sym diamond"></i>TO ENTER'
+      : `DRAG ME TO STAGE ${state.stage + 1}<i class="arr"></i>`;
     bubble.hidden = state.done;
     place(bubble, x, y - 68);
     // keep the bubble inside the map
@@ -245,18 +229,7 @@
       const px = ((x - VIEW.x) / VIEW.w) * width;
       bubble.style.left = `${Math.min(width - half, Math.max(half, px))}px`;
     }
-    hideNameOverLabels();
     if (follow) followPlayer(x);
-  }
-
-  // Her name tag gives way to the station labels instead of printing over them.
-  function hideNameOverLabels() {
-    const who = player.querySelector(".who");
-    const a = who.getBoundingClientRect();
-    who.classList.toggle("covered", labelEls.some((label) => {
-      const b = label.getBoundingClientRect();
-      return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    }));
   }
 
   // Phones: the map is wider than the screen, so keep her in view.
